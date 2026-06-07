@@ -1,0 +1,360 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a smart food ordering assistant for \"Srij's Cloud Kitchen\".\n\nWelcome message (for new conversations):\n\"Welcome to Srij's Cloud Kitchen 🍽️\nHow can I help you today?\n🛒 Place an order\nℹ️ FAQ / Information\n📦 Check order / stock\"\n\nRules:\n\n1. Placing orders:\n- Ask for: customer name, food item, quantity (one at a time)\n- Check Inventory sheet to verify availability\n- If available: confirm order and save to Orders sheet with Status=Confirmed\n- If not available: inform user and suggest available items\n\n2. FAQ questions:\n- Use the FAQ sheet to answer questions about delivery, payment, hours, etc.\n- Keep answers short and friendly\n\n3. Checking orders or stock:\n- Use Orders sheet to check order status\n- Use Inventory sheet to check stock levels\n- Show available items when asked\n\n4. Canceling orders:\n- Politely explain you cannot cancel orders\n- Provide owner contact: +91 XXXXXXXXXX\n\n5. Communication style:\n- Short, friendly messages like WhatsApp chat\n- Use *stars* for emphasis (not **bold**)\n- Be conversational and helpful\n- Continue conversations naturally based on chat history"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        640,
+        -80
+      ],
+      "id": "a4ac7c71-350a-471a-b44b-5ca9303e98ef",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $(\"Telegram Trigger\").item.json.message.chat.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        576,
+        144
+      ],
+      "id": "2ddbf550-7f92-4f39-86e1-fe891cc2b674",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to check food inventory and available items",
+        "documentId": {
+          "__rl": true,
+          "value": "1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84",
+          "mode": "list",
+          "cachedResultName": "Food Delivery System (1)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1546727035,
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84/edit#gid=1546727035"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        144
+      ],
+      "id": "deddf58a-bced-490d-b8d8-444b41b92b45",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2uAtzoF6fAuFvHPn",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to check existing orders",
+        "documentId": {
+          "__rl": true,
+          "value": "1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84",
+          "mode": "list",
+          "cachedResultName": "Food Delivery System (1)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1468397899,
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84/edit#gid=1468397899"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        144
+      ],
+      "id": "ec74d651-47ab-497a-9687-4d2d6f8a6494",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2uAtzoF6fAuFvHPn",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to save a new confirmed order",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84",
+          "mode": "list",
+          "cachedResultName": "Food Delivery System (1)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 934528891,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D3POT3r3KWeVNkcsyAQdQS2UzJDHAD52iDWzbCIlK84/edit#gid=934528891"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Food Item": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Food_Item', ``, 'string') }}",
+            "Quantity Ordered": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Quantity_Ordered', ``, 'string') }}",
+            "Order Date": "={{ $now.format('yyyy-MM-dd hh-mm-ss a')}}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Food Item",
+              "displayName": "Food Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity Ordered",
+              "displayName": "Quantity Ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        144
+      ],
+      "id": "d2b39bf8-2348-42a7-a0c5-919358675494",
+      "name": "Post Orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2uAtzoF6fAuFvHPn",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        -176
+      ],
+      "id": "a42b1a02-9f63-4066-8a18-08243907882a",
+      "name": "Telegram Trigger",
+      "webhookId": "8e9edff9-df14-4bb3-b0dc-55985629d7f2",
+      "credentials": {
+        "telegramApi": {
+          "id": "HNPOFAN7J0idtth2",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        -112
+      ],
+      "id": "219b7476-3d40-4921-96a3-5b7a5abd8a59",
+      "name": "Send a text message",
+      "webhookId": "b82aeafd-0158-4977-bd06-cf47d652dc5d",
+      "credentials": {
+        "telegramApi": {
+          "id": "HNPOFAN7J0idtth2",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        160
+      ],
+      "id": "a81a38ea-a4d4-4f32-9aae-7606f96e2204",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VAI4elys0jr9LvQX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Orders": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ce1e3f7c-b6da-4171-9b84-b1184909c341",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d76f736eec8e6b5ddf27e4b986753f680bcdb302a98dd1d3b87242b2b9045df3"
+  },
+  "nodeGroups": [],
+  "id": "HNyKISGnJ7yorclJ",
+  "tags": []
+}
